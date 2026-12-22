@@ -29,4 +29,4 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add assets/generated
-          git diff --cached --quiet || (git commit -m 'Update detected technologies and languages' && git push)
+          git diff --cached --quiet || (git commit -m 'Update technology stack' && git push)

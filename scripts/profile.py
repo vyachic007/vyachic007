@@ -34,28 +34,37 @@ def scan():
 
 def start(h):return f'<svg xmlns="http://www.w3.org/2000/svg" width="900" height="{h}" viewBox="0 0 900 {h}"><defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#111c32"/><stop offset="1" stop-color="#191429"/></linearGradient></defs><rect x="1" y="1" width="898" height="{h-2}" rx="20" fill="url(#bg)" stroke="#354363"/><g font-family="Arial,sans-serif" fill="#e6edf7">'
 def txt(x,y,s,size=14,fill='#e6edf7',extra=''):return f'<text x="{x}" y="{y}" font-size="{size}" fill="{fill}" {extra}>{esc(s)}</text>'
+GROUPS=[('Languages','Java Kotlin Python TypeScript JavaScript C++ C Go Rust'.split()),('Frameworks',['Spring Boot','Spring MVC','Spring Data JPA','Spring Security','React','Vue','Node.js','FastAPI','Django']),('Data & Messaging',['PostgreSQL','Hibernate','Liquibase','H2','Redis','MySQL','Kafka']),('API & Libraries',['Swagger / OpenAPI','JWT','Jackson','MapStruct','Lombok']),('Testing & Quality',['JUnit','Mockito','Testcontainers','JaCoCo','Checkstyle']),('Build & Infrastructure',['Maven','Gradle','Docker','GitHub Actions'])]
+DEV={'Java':'java/java-original','Kotlin':'kotlin/kotlin-original','Python':'python/python-original','C++':'cplusplus/cplusplus-original','C':'c/c-original','JavaScript':'javascript/javascript-original','TypeScript':'typescript/typescript-original','PostgreSQL':'postgresql/postgresql-original','Hibernate':'hibernate/hibernate-original','Gradle':'gradle/gradle-original','Maven':'maven/maven-original','Docker':'docker/docker-original','JUnit':'junit/junit-original','Spring Boot':'spring/spring-original','GitHub Actions':'githubactions/githubactions-original','Redis':'redis/redis-original','MySQL':'mysql/mysql-original','React':'react/react-original','Vue':'vuejs/vuejs-original','Node.js':'nodejs/nodejs-original','Go':'go/go-original','Rust':'rust/rust-original','FastAPI':'fastapi/fastapi-original','Django':'django/django-plain'}
 def logo(slug,name,x,y,fetch=True):
-    if slug and fetch:
-        try:
-            raw=get('https://cdn.simpleicons.org/'+slug,False)
-            if b'<svg' in raw:return f'<image x="{x}" y="{y}" width="34" height="34" href="data:image/svg+xml;base64,{base64.b64encode(raw).decode()}"/>'
-        except Exception as e: print('Icon fallback',slug,str(e))
-    return f'<rect x="{x}" y="{y}" width="34" height="34" rx="8" fill="#394b72"/>'+txt(x+17,y+23,name[:2].upper(),13,'#fff','text-anchor="middle" font-weight="bold"')
+    urls=[]
+    if name in DEV: urls.append('https://cdn.jsdelivr.net/gh/devicons/devicon@v2.17.0/icons/'+DEV[name]+'.svg')
+    if slug: urls.append('https://cdn.simpleicons.org/'+slug+'/A9C7F5')
+    if fetch:
+        for url in urls:
+            try:
+                raw=get(url,False)
+                if b'<svg' in raw:return f'<image x="{x}" y="{y}" width="28" height="28" href="data:image/svg+xml;base64,{base64.b64encode(raw).decode()}"/>'
+            except Exception as e: print('Icon fallback',name,str(e))
+    # Neutral library symbol rather than misleading brand initials.
+    return f'<g transform="translate({x} {y})" fill="none" stroke="#9ab4e8" stroke-width="1.7" stroke-linejoin="round"><path d="M14 3 25 9 14 15 3 9Z M3 9V20L14 26 25 20V9 M14 15V26"/></g>'
 def render(counts,langs,fetch=True):
     OUT.mkdir(parents=True,exist_ok=True)
-    slugs={n:s for n,s,p in RULES}; items=sorted(counts.items(),key=lambda x:(-x[1],x[0]))
-    h=72+76*max(1,math.ceil(len(items)/4)); s=start(h)+txt(24,30,'DETECTED TECHNOLOGIES',13,'#9fb5f5','letter-spacing="2" font-weight="bold"')
-    for i,(name,n) in enumerate(items):
-        x=24+i%4*214;y=48+i//4*76
-        s+=f'<rect x="{x}" y="{y}" width="204" height="66" rx="12" fill="#101827" stroke="#34415b"/>'+logo(slugs[name],name,x+10,y+16,fetch)+txt(x+53,y+26,name,12,'#e6edf7','font-weight="bold"')+txt(x+53,y+45,f'{n} repo'+('s' if n!=1 else ''),11,'#91a3c4')
+    slugs={n:s for n,s,p in RULES}
+    groups=[(label,[n for n in names if counts.get(n,0)>0]) for label,names in GROUPS]
+    known={n for _,names in GROUPS for n in names}
+    groups.append(('Other',sorted(n for n in counts if n not in known and counts[n]>0)))
+    groups=[(label,names) for label,names in groups if names]
+    h=28+sum(34+44*math.ceil(len(names)/4) for _,names in groups)
+    if not groups:h=90
+    s=start(h); y=18
+    for label,names in groups:
+        s+=txt(24,y+15,label.upper(),11,'#a9bde8','letter-spacing="1.5" font-weight="bold"')
+        y+=27
+        for i,name in enumerate(names):
+            x=24+i%4*214; yy=y+i//4*44
+            s+=f'<rect x="{x}" y="{yy}" width="204" height="38" rx="9" fill="#101827" stroke="#29364e"/>'+logo(slugs.get(name,''),name,x+8,yy+5,fetch)+txt(x+44,yy+24,name,12,'#e6edf7','font-weight="bold"')
+        y+=44*math.ceil(len(names)/4)+7
+    if not groups:s+=txt(450,48,'No technologies found',14,'#a9bde8','text-anchor="middle"')
     (OUT/'stack.svg').write_text(s+'</g></svg>')
-    total=sum(langs.values()); data=langs.most_common(); top=data[:8]; rest=sum(v for _,v in data[8:]); top+= [('Other',rest)] if rest else []
-    h=max(300,65+len(top)*28); s=start(h); cy=h/2; r=91; circ=2*math.pi*r; offset=0
-    s+=f'<circle cx="180" cy="{cy}" r="{r}" fill="none" stroke="#28344c" stroke-width="24"/>'
-    for i,(name,v) in enumerate(top):
-        pct=v/total if total else 0;c=COLORS.get(name,['#a78bfa','#38bdf8','#fbbf24','#34d399','#f472b6'][i%5]); length=pct*circ
-        s+=f'<circle cx="180" cy="{cy}" r="{r}" fill="none" stroke="{c}" stroke-width="24" stroke-dasharray="{length} {circ-length}" stroke-dashoffset="{-offset}" transform="rotate(-90 180 {cy})"/>';offset+=length
-        y=43+i*28;s+=f'<circle cx="350" cy="{y-4}" r="5" fill="{c}"/>'+txt(366,y,name,14)+txt(870,y,f'{pct*100:.2f}%',14,'#b9c9e6','text-anchor="end"')
-    if top:s+=txt(180,cy-3,f'{top[0][1]/total*100:.1f}%',29,'#e6edf7','text-anchor="middle" font-weight="bold"')+txt(180,cy+22,top[0][0],14,'#9fb5f5','text-anchor="middle"')
-    (OUT/'languages.svg').write_text(s+'</g></svg>')
 if __name__=='__main__':render(*scan())
