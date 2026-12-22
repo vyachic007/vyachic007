@@ -52,12 +52,19 @@ def render(counts,langs,fetch=True):
     OUT.mkdir(parents=True,exist_ok=True)
     slugs={n:s for n,s,p in RULES}
     names=sorted((n for n in counts if counts[n]>=2),key=lambda n:(-counts[n],n.casefold()))[:12]
-    h=24+108*max(1,math.ceil(len(names)/6))
+    h=12+158*max(1,math.ceil(len(names)/6))
     s=f'<svg xmlns="http://www.w3.org/2000/svg" width="900" height="{h}" viewBox="0 0 900 {h}"><g font-family="Arial,sans-serif">'
+    palette=['#ff963c','#ed55d8','#a77aff','#45ed91','#43c9ff','#a2ed49']
     for i,name in enumerate(names):
-        row=i//6; col=i%6; k=min(6,len(names)-row*6); x=450+(col-(k-1)/2)*145; y=12+row*108
-        s+=f'<g transform="translate({x-27} {y}) scale(1.93)">'+logo(slugs.get(name,''),name,0,0,fetch)+'</g>'
-        s+=txt(x,y+76,name,13,'#9aaac3','text-anchor="middle" font-weight="bold"')
+        row=i//6; col=i%6; k=min(6,len(names)-row*6); x=450+(col-(k-1)/2)*145; y=6+row*158
+        c=palette[i%6]; level=round(78*counts[name]/max(counts[n] for n in names)); top=106-level
+        s+=f'<g transform="translate({x-48} {y})"><defs><linearGradient id="g{i}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="{c}" stop-opacity=".36"/><stop offset="1" stop-color="{c}" stop-opacity=".85"/></linearGradient></defs>'
+        s+=f'<path d="M16 20H80V26H86V110H80V116H16V110H10V26H16Z" fill="#101329" stroke="{c}" stroke-width="2"/><path d="M16 28H80V108H16Z" fill="{c}" opacity=".07"/><path d="M18 {top}H78V108H18Z" fill="url(#g{i})"/><path d="M18 {top}H78" stroke="{c}" stroke-width="3"/>'
+        for bx,by in [(23,35),(71,44),(25,91),(66,98),(35,101),(72,76)]:
+            if by>=top:s+=f'<rect x="{bx}" y="{by}" width="3" height="3" fill="{c}" opacity=".85"/>'
+        s+=f'<path d="M22 30V65H19V30Z M74 72H77V100H74Z" fill="#d9e8ff" opacity=".5"/><path d="M28 4H68V9H78V15H88V27H8V15H18V9H28Z M8 110H88V122H78V128H18V122H8Z" fill="#242e4b" stroke="#65749b" stroke-width="2"/><path d="M15 17H81V21H15Z M15 116H81V120H15Z" fill="{c}"/><path d="M35 9H61V13H35Z" fill="{c}"/><path d="M12 25H84 M12 124H84" stroke="#080b18" stroke-width="3"/>'
+        s+=f'<g transform="translate(26 46) scale(1.57)">'+logo(slugs.get(name,''),name,0,0,fetch)+'</g>'
+        s+=txt(48,146,name,13,'#cbd5e1','text-anchor="middle" font-weight="bold"')+'</g>'
     if not names:s+=txt(450,48,'No recurring technologies found',14,'#9aaac3','text-anchor="middle"')
     (OUT/'stack.svg').write_text(s+'</g></svg>')
 if __name__=='__main__':render(*scan())
