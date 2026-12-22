@@ -2,4 +2,4 @@
 
 ### Tech Stack
 
-<p align="center"><img src="assets/generated/stack.svg?v=6" width="100%" alt="Automatically detected technology stack" /></p>
+<p align="center"><img src="assets/generated/stack.svg?v=8" width="100%" alt="Automatically detected technology stack" /></p>
