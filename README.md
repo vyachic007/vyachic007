@@ -23,15 +23,13 @@
 ### GitHub Statistics
 
 <p align="center">
-  <img width="49%" src="https://github-readme-stats.vercel.app/api?username=vyachic007&show_icons=true&theme=tokyonight&hide_border=true&bg_color=00000000" alt="GitHub statistics" />
-  <img width="40%" src="https://github-readme-stats.vercel.app/api/top-langs/?username=vyachic007&layout=compact&theme=tokyonight&hide_border=true&bg_color=00000000" alt="Most used languages" />
+  <img width="49%" src="https://github-readme-stats.vercel.app/api?username=vyachic007&show_icons=true&hide_rank=true&theme=tokyonight&hide_border=true&bg_color=00000000&title_color=70a5fd&text_color=c9d1d9&icon_color=a78bfa" alt="GitHub statistics" />
+  <img width="49%" src="https://github-readme-stats.vercel.app/api/top-langs/?username=vyachic007&layout=compact&theme=tokyonight&hide_border=true&bg_color=00000000&title_color=70a5fd&text_color=c9d1d9&icon_color=a78bfa" alt="Most used languages" />
 </p>
-
-<p align="center"><img width="100%" src="https://github-readme-activity-graph.vercel.app/graph?username=vyachic007&theme=tokyo-night&hide_border=true&bg_color=0d1117&color=9caed0&line=70a5fd&point=a78bfa&area=true" alt="Contribution activity graph" /></p>
 
 ### Contribution Snake
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/vyachic007/vyachic007/output/github-snake-dark.svg" />
-  <img width="100%" src="https://raw.githubusercontent.com/vyachic007/vyachic007/output/github-snake.svg" alt="Animated contribution snake" />
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/vyachic007/vyachic007/output/github-snake-dark.svg?v=2" />
+  <img width="100%" src="https://raw.githubusercontent.com/vyachic007/vyachic007/output/github-snake.svg?v=2" alt="Animated contribution snake" />
 </picture>
