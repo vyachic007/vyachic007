@@ -1,4 +1,4 @@
-<p align="center"><img src="assets/sonic.gif" width="100%" alt="Sonic Night Run" /></p>
+<p align="center"><img src="assets/sonic-purple.gif" width="100%" alt="Sonic Night Run" /></p>
 
 ### Tech Stack
 
