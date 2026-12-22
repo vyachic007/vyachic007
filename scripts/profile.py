@@ -51,20 +51,13 @@ def logo(slug,name,x,y,fetch=True):
 def render(counts,langs,fetch=True):
     OUT.mkdir(parents=True,exist_ok=True)
     slugs={n:s for n,s,p in RULES}
-    groups=[(label,[n for n in names if counts.get(n,0)>0]) for label,names in GROUPS]
-    known={n for _,names in GROUPS for n in names}
-    groups.append(('Other',sorted(n for n in counts if n not in known and counts[n]>0)))
-    groups=[(label,names) for label,names in groups if names]
-    h=28+sum(34+44*math.ceil(len(names)/4) for _,names in groups)
-    if not groups:h=90
-    s=start(h); y=18
-    for label,names in groups:
-        s+=txt(24,y+15,label.upper(),11,'#a9bde8','letter-spacing="1.5" font-weight="bold"')
-        y+=27
-        for i,name in enumerate(names):
-            x=24+i%4*214; yy=y+i//4*44
-            s+=f'<rect x="{x}" y="{yy}" width="204" height="38" rx="9" fill="#101827" stroke="#29364e"/>'+logo(slugs.get(name,''),name,x+8,yy+5,fetch)+txt(x+44,yy+24,name,12,'#e6edf7','font-weight="bold"')
-        y+=44*math.ceil(len(names)/4)+7
-    if not groups:s+=txt(450,48,'No technologies found',14,'#a9bde8','text-anchor="middle"')
+    names=sorted((n for n in counts if counts[n]>=2),key=lambda n:(-counts[n],n.casefold()))[:12]
+    h=24+108*max(1,math.ceil(len(names)/6))
+    s=f'<svg xmlns="http://www.w3.org/2000/svg" width="900" height="{h}" viewBox="0 0 900 {h}"><g font-family="Arial,sans-serif">'
+    for i,name in enumerate(names):
+        row=i//6; col=i%6; k=min(6,len(names)-row*6); x=450+(col-(k-1)/2)*145; y=12+row*108
+        s+=f'<g transform="translate({x-27} {y}) scale(1.93)">'+logo(slugs.get(name,''),name,0,0,fetch)+'</g>'
+        s+=txt(x,y+76,name,13,'#9aaac3','text-anchor="middle" font-weight="bold"')
+    if not names:s+=txt(450,48,'No recurring technologies found',14,'#9aaac3','text-anchor="middle"')
     (OUT/'stack.svg').write_text(s+'</g></svg>')
 if __name__=='__main__':render(*scan())
